@@ -12,3 +12,5 @@ Requirements: Node.js and a local MongoDB server listening at `127.0.0.1:27017`.
 The early-access form stores name, normalized email, optional phone, AI workspace, and the optional ATS product-updates preference in the local `privanex` MongoDB database. Duplicate emails receive a conflict response.
 
 The Vite proxy is for local development. A deployed frontend needs its API hosted and configured separately; do not point a public deployment at a developer's local MongoDB instance.
+
+The production frontend API base is configured in `client/.env.production` and should expose `POST /api/early-access`. The API deployment must allow requests from the frontend origin.
