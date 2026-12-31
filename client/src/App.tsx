@@ -21,6 +21,39 @@ function Brand({ small = false }: { small?: boolean }) {
   )
 }
 
+function WorkspaceIcon({ workspace }: { workspace: string }) {
+  if (workspace === 'chatgpt') {
+    return (
+      <svg className="workspace-icon chatgpt-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <ellipse cx="12" cy="12" rx="4" ry="8" />
+        <ellipse cx="12" cy="12" rx="4" ry="8" transform="rotate(60 12 12)" />
+        <ellipse cx="12" cy="12" rx="4" ry="8" transform="rotate(120 12 12)" />
+      </svg>
+    )
+  }
+
+  if (workspace === 'claude') {
+    return (
+      <svg className="workspace-icon claude-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1.5 14.1 9.9 22.5 12l-8.4 2.1L12 22.5l-2.1-8.4L1.5 12l8.4-2.1L12 1.5Z" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg className="workspace-icon gemini-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="gemini-mark-gradient" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#4285F4" />
+          <stop offset=".5" stopColor="#9B72CB" />
+          <stop offset="1" stopColor="#D96570" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#gemini-mark-gradient)" d="M12 1.5c1.3 5.2 2.8 7.7 4.2 9s3.3 2 6.3 2.5c-3 .5-4.9 1.2-6.3 2.5s-2.9 3.8-4.2 7c-1.3-3.2-2.8-5.7-4.2-7S4.5 13 1.5 12.5c3-.5 4.9-1.2 6.3-2.5s2.9-3.8 4.2-8.5Z" />
+    </svg>
+  )
+}
+
 function LandingPage() {
   return (
     <div className="landing">
@@ -114,7 +147,45 @@ function LandingPage() {
 function EarlyAccessPage() {
   const [workspace, setWorkspace] = useState('chatgpt')
   const [submitted, setSubmitted] = useState(false)
-  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setSubmitted(true) }
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setIsSubmitting(true)
+    setSubmitError('')
+
+    const formData = new FormData(event.currentTarget)
+    const response = await fetch('/api/early-access', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: formData.get('name'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        workspace,
+        otherProductsUpdates: formData.get('updates') === 'on',
+      }),
+    }).catch(() => {
+      setSubmitError('We could not reach the server. Please try again.')
+      return null
+    })
+
+    if (!response) {
+      setIsSubmitting(false)
+      return
+    }
+
+    if (!response.ok) {
+      const result = await response.json().catch(() => null)
+      setSubmitError(result?.message || 'We could not submit your request. Please try again.')
+      setIsSubmitting(false)
+      return
+    }
+
+    setSubmitted(true)
+    setIsSubmitting(false)
+  }
 
   return (
     <div className="registration">
@@ -130,9 +201,10 @@ function EarlyAccessPage() {
                 <label>Full name<input required name="name" placeholder="Aarav Sharma" /></label>
                 <label>Work email<input required type="email" name="email" placeholder="you@company.in" /></label>
                 <label>Phone number<input type="tel" name="phone" placeholder="+91 98765 43210" /></label>
-                <div className="workspace"><span>Primary AI workspace</span><div role="radiogroup" aria-label="Primary AI workspace">{['chatgpt', 'claude', 'gemini'].map((item) => (<button key={item} type="button" role="radio" aria-checked={workspace === item} className={workspace === item ? 'active' : ''} onClick={() => setWorkspace(item)}>{item === 'chatgpt' ? 'ChatGPT' : item === 'claude' ? 'Claude' : 'Gemini'}</button>))}</div></div>
+                <div className="workspace"><span>Primary AI workspace</span><div role="radiogroup" aria-label="Primary AI workspace">{['chatgpt', 'claude', 'gemini'].map((item) => (<button key={item} type="button" role="radio" aria-checked={workspace === item} className={workspace === item ? 'active' : ''} onClick={() => setWorkspace(item)}><WorkspaceIcon workspace={item} />{item === 'chatgpt' ? 'ChatGPT' : item === 'claude' ? 'Claude' : 'Gemini'}</button>))}</div></div>
                 <label className="checkbox"><input type="checkbox" name="updates" /><span>Get early updates about other products from ATS.</span></label>
-                <button type="submit" className="button primary submit">Request early access</button>
+                {submitError && <p className="form-error" role="alert">{submitError}</p>}
+                <button type="submit" className="button primary submit" disabled={isSubmitting}>{isSubmitting ? 'Submitting…' : 'Request early access'}</button>
               </form>
             )}
           </div>
