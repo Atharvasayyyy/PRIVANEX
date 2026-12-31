@@ -180,6 +180,41 @@ const faqs = [
   ['Is it available now?', 'It is in development. Join early access and we will reach out when it is ready.'],
 ]
 
+const launchTimestamp = new Date('2027-01-02T22:42:53+05:30').getTime()
+
+function LaunchCountdown() {
+  const [remaining, setRemaining] = useState(() => Math.max(0, launchTimestamp - Date.now()))
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const next = Math.max(0, launchTimestamp - Date.now())
+      setRemaining(next)
+      if (next === 0) window.clearInterval(timer)
+    }, 1000)
+
+    return () => window.clearInterval(timer)
+  }, [])
+
+  if (remaining === 0) {
+    return <p className="launch-countdown" role="status">Launching now</p>
+  }
+
+  const hours = Math.floor(remaining / 3_600_000)
+  const minutes = Math.floor((remaining % 3_600_000) / 60_000)
+  const seconds = Math.floor((remaining % 60_000) / 1000)
+
+  return (
+    <div className="launch-countdown" role="timer" aria-label={`Launching in ${hours} hours, ${minutes} minutes, ${seconds} seconds`}>
+      <span className="countdown-title">Launching in</span>
+      <div className="countdown-units" aria-hidden="true">
+        <span><strong>{String(hours).padStart(2, '0')}</strong><small>Hours</small></span>
+        <span><strong>{String(minutes).padStart(2, '0')}</strong><small>Minutes</small></span>
+        <span><strong>{String(seconds).padStart(2, '0')}</strong><small>Seconds</small></span>
+      </div>
+    </div>
+  )
+}
+
 function Footer({ note }) {
   return (
     <footer className="footer">
@@ -225,8 +260,8 @@ function LandingPage() {
             <p>Privanex is a Chrome extension we are building for ChatGPT. It checks your prompt inside your browser and helps you hide sensitive details before you press Send.</p>
             <div className="hero-actions">
               <Link to="/early-access" className="button primary">Join early access</Link>
-              <a href="#how-it-works" className="button secondary">See how it works</a>
             </div>
+            <LaunchCountdown />
           </div>
         </section>
 
