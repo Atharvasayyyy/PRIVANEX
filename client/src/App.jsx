@@ -414,5 +414,23 @@ function EarlyAccessPage() {
 }
 
 export default function App() {
+  useEffect(() => {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date())
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]))
+    const date = `${values.year}-${values.month}-${values.day}`
+    const storageKey = `privanex-visit-${date}`
+
+    if (window.sessionStorage.getItem(storageKey)) return
+
+    window.sessionStorage.setItem(storageKey, '1')
+    const apiBaseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+    fetch(`${apiBaseUrl}/api/visits`, { method: 'POST', keepalive: true }).catch(() => {})
+  }, [])
+
   return <Routes><Route path="/" element={<LandingPage />} /><Route path="/early-access" element={<EarlyAccessPage />} /></Routes>
 }

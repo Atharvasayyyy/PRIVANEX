@@ -2,6 +2,8 @@ import 'dotenv/config'
 import express from 'express'
 import mongoose from 'mongoose'
 import earlyAccessRouter from './routes/earlyAccess.js'
+import visitsRouter, { indiaDateKey } from './routes/visits.js'
+import DailyVisit from './models/DailyVisit.js'
 
 const app = express()
 const port = Number(process.env.PORT || 3001)
@@ -13,6 +15,7 @@ app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' })
 })
 app.use('/api/early-access', earlyAccessRouter)
+app.use('/api/visits', visitsRouter)
 app.use((error, _request, response, _next) => {
   if (error?.type === 'entity.parse.failed') {
     return response.status(400).json({ message: 'Request body must be valid JSON.' })
@@ -26,6 +29,8 @@ app.use((error, _request, response, _next) => {
 
 try {
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 })
+  const today = await DailyVisit.findOne({ date: indiaDateKey() })
+  console.log(`[Daily visitors] ${indiaDateKey()}: ${today?.visitors.length || 0}`)
   app.listen(port, () => {
     console.log(`Privanex API listening at http://127.0.0.1:${port}`)
   })
