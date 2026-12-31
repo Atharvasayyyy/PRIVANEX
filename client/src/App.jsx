@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import type { AnimationEvent, FormEvent } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 
 function Logo() {
@@ -12,7 +11,7 @@ function Logo() {
   )
 }
 
-function Brand({ small = false }: { small?: boolean }) {
+function Brand({ small = false }) {
   return (
     <span className="brand">
       <Logo />
@@ -22,7 +21,7 @@ function Brand({ small = false }: { small?: boolean }) {
   )
 }
 
-const iconPaths: Record<string, string> = {
+const iconPaths = {
   type: 'M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11ZM7 9h.01M11 9h.01M15 9h.01M7 12.5h.01M11 12.5h.01M15 12.5h.01M8 15.5h8',
   signal: 'M12 12h.01M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8',
   shield: 'M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6l-7-3ZM9 12l2 2 4-4',
@@ -36,7 +35,7 @@ const iconPaths: Record<string, string> = {
   external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
 }
 
-function Icon({ name, className = '' }: { name: string; className?: string }) {
+function Icon({ name, className = '' }) {
   return (
     <svg className={`svg-icon ${className}`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d={iconPaths[name]} />
@@ -62,11 +61,11 @@ function PromptPreview() {
     return () => window.clearTimeout(timer)
   }, [greenTraceComplete, reducedMotion])
 
-  function startProtection(event: AnimationEvent<SVGRectElement>) {
+  function startProtection(event) {
     if (event.animationName === 'trace-green-border') setProtectedValue(true)
   }
 
-  function finishProtection(event: AnimationEvent<SVGRectElement>) {
+  function finishProtection(event) {
     if (event.animationName === 'trace-green-border') setGreenTraceComplete(true)
   }
 
@@ -123,7 +122,7 @@ function PromptPreview() {
   )
 }
 
-function WorkspaceIcon({ workspace }: { workspace: string }) {
+function WorkspaceIcon({ workspace }) {
   if (workspace === 'chatgpt') {
     return (
       <svg className="workspace-icon chatgpt-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -181,7 +180,7 @@ const faqs = [
   ['Is it available now?', 'It is in development. Join early access and we will reach out when it is ready.'],
 ]
 
-function Footer({ note }: { note?: string }) {
+function Footer({ note }) {
   return (
     <footer className="footer">
       <div className="footer-shell">
@@ -337,7 +336,7 @@ function EarlyAccessPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event) {
     event.preventDefault()
     setIsSubmitting(true)
     setSubmitError('')
